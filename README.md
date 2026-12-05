@@ -46,6 +46,18 @@ This repository holds the real-time biofeedback app written for the project. Its
 
 The PsychoPy task, the recordings and the fNIRS analysis are not in this repository.
 
+### Development history
+
+The protocol changed three times during the semester; the app reflects the second stage.
+
+| When (2026) | Stage | Feedback |
+|---|---|---|
+| mid-May | standalone app (this repository, first built on macOS) | measured heart rate from Apple Watch or a lab PPG, shifted by a ramp set from the experimenter window |
+| late May – early June | PsychoPy task `fNIRS_HeartFeedback.psyexp` drives the app over LSL | three blocks — accelerate, decelerate, neutral (±25 %) — each sync → ramp → plateau (45 s) → recovery (60 s); this is the marker protocol in `core/lsl_controller.py` |
+| final experiment | PsychoPy task only | five fixed tempos (53–88 bpm), auditory and visual versions, as reported above |
+
+In the PsychoPy version of the second stage the ramp ran 180 s (nine 20 s steps); `lsl_controller.py` still uses 120 s.
+
 ## What this repository does
 
 It shows a participant their own heart beat — as a scrolling ECG trace, a pulsing heart and a heartbeat sound — while the experimenter can shift the displayed rate away from the real one.
