@@ -1,8 +1,62 @@
-# Real-time heart-rate biofeedback with manipulated (false) feedback
+# Prefrontal responses to interoceptive conflict under false cardiac feedback
 
-**Experimenter app for a cardiac biofeedback study — Windows build**
+**Real-time heart-rate biofeedback software from a COG3102 research project — Windows build**
 
-COG3102 (Yonsei University, Spring 2026) · Python 3.11+ · PyQt6 + pyqtgraph · Mock, Apple Watch (OSC) or DIY PPG (serial) input
+COG3102 Brain and Cognitive Science Research Data Analysis (뇌인지과학연구데이터분석) · Yonsei University, Spring 2026 · Team 3 · Python 3.11+ · PyQt6 + pyqtgraph
+
+## The study
+
+Does the brain turn the *size* of a heart-rate mismatch directly into discomfort? Participants felt their own radial pulse while hearing or seeing a heartbeat at a fixed tempo set away from a 70 bpm reference, and prefrontal activity was recorded with fNIRS (NIRSIT Lite, 15 channels over the orbitofrontal and dorsolateral prefrontal cortex).
+
+| Condition | Feedback tempo | Relative to 70 bpm |
+|---|---|---|
+| C1 | 53 bpm | −25 % |
+| C2 | 60 bpm | −15 % |
+| C3 | 70 bpm | reference |
+| C4 | 81 bpm | +15 % |
+| C5 | 88 bpm | +25 % |
+
+- **Design** — within participants; each condition twice (10 blocks of 30 s stimulus → up to 20 s rating → 10 ± 2 s rest), block order randomised from the participant number with no two speed-up blocks in a row; auditory and visual feedback as separate task versions
+- **Ratings** (1–7) — Q1 similarity to own pulse, Q2 comfort, Q3 discomfort; Q4 belief that the heartbeat was one's own, after the last block
+- **Task and markers** — PsychoPy (Builder); every phase and response sends a Lab Streaming Layer marker and is logged with time stamps for alignment with the fNIRS recording
+- **Preprocessing** — NIRSIT Quest v1.3.0: channel rejection (invalid values, median intensity < 30, CV > 15 %, saturation > 5 %, HbO–HbR mirroring ≤ −0.9), TDDR motion correction, modified Beer–Lambert law, 0.005–0.1 Hz band-pass
+- **Analyses** — block averaging, functional connectivity (Fisher-z Pearson correlation) and a GLM (OLS, 128 s DCT high-pass, short-separation and accelerometer nuisance regressors, 24 s FIR); ±15 % vs ±25 % compared with paired *t*-tests per channel
+
+### Results (pilot, N = 3)
+
+Three healthy right-handed adults (2 female, 1 male, 21–25 years; resting heart rate 65–73 bpm) completed both versions. The manipulation check — presented BPM against rated similarity (Q1) — held only for auditory feedback (mean Spearman *r* = −0.374, *p* = .042; visual *r* = −0.078, *p* = .683), so the hemodynamic analyses use the auditory data. Discomfort (Q3) was lowest at 70 bpm and highest at +15 %: the **subtler ±15 % mismatch felt worse than ±25 %**.
+
+| Analysis | Key channel | Finding |
+|---|---|---|
+| Block averaging | 12 (left dlPFC) | largest HbO rise, +0.15–0.2 mM·mm at 20–30 s, in C1 (53 bpm, −25 %) |
+| Functional connectivity | 2 (left dlPFC, hub) | all 14 strongly connected pairs (\|*r*\| > 0.7) stronger at ±15 %; strongest pair channels 5–10 (*r* = 0.92) |
+| GLM | 4 (right OFC) | suppressed in both conditions, less at ±15 % than at ±25 % (*t* = 13.54, *p* = .005) |
+
+Read together, an ambiguous mismatch (±15 %) appears to keep orbitofrontal evaluation engaged and recruit a wider prefrontal network, while a clear one (±25 %) is rejected quickly with only a local response. With three participants and df = 2, these are exploratory hypotheses for a full study, not confirmed effects.
+
+### How this software relates to the study
+
+This repository holds the real-time biofeedback app written for the project. Its manipulation differs from the one in the reported experiment:
+
+| | Reported experiment | This app |
+|---|---|---|
+| Feedback rate | fixed tempo (53–88 bpm), independent of the participant's heart | measured heart rate shifted by a percentage, `output = real × (1 + factor)` |
+| Presentation | PsychoPy task | own participant window and audio, driven by PsychoPy markers over LSL |
+| Protocol | 10 blocks, five fixed tempos | ramp (120 s) → plateau (45 s) → recovery (60 s), ±25 % |
+
+The PsychoPy task, the recordings and the fNIRS analysis are not in this repository.
+
+### Development history
+
+The protocol changed three times during the semester; the app reflects the second stage.
+
+| When (2026) | Stage | Feedback |
+|---|---|---|
+| mid-May | standalone app (this repository, first built on macOS) | measured heart rate from Apple Watch or a lab PPG, shifted by a ramp set from the experimenter window |
+| late May – early June | PsychoPy task `fNIRS_HeartFeedback.psyexp` drives the app over LSL | three blocks — accelerate, decelerate, neutral (±25 %) — each sync → ramp → plateau (45 s) → recovery (60 s); this is the marker protocol in `core/lsl_controller.py` |
+| final experiment | PsychoPy task only | five fixed tempos (53–88 bpm), auditory and visual versions, as reported above |
+
+In the PsychoPy version of the second stage the ramp ran 180 s (nine 20 s steps); `lsl_controller.py` still uses 120 s.
 
 ## What this repository does
 
@@ -124,6 +178,17 @@ data/                      session logs — never committed
 - A Desktop folder synced to OneDrive can break `.venv`; keep the project outside it or exclude `.venv`.
 
 The macOS version without the LSL and logging modules is in [Yonsei-University_COG3102_biofeedback_mac](https://github.com/evansuhohyun/Yonsei-University_COG3102_biofeedback_mac).
+
+## Citation
+
+```bibtex
+@misc{hyun_cog3102_false_cardiac_feedback,
+  title  = {Prefrontal Hemodynamic Responses to Interoceptive Sensory Conflict under False Cardiac Feedback: A Multi-Method fNIRS Study},
+  author = {Hyun, Suho},
+  year   = {2026},
+  note   = {COG3102 final report, Yonsei University. Team 3 project with 오은지, 김태윤 and 최서연. Code: https://github.com/evansuhohyun/Yonsei-University_COG3102_biofeedback_win}
+}
+```
 
 ## License
 
